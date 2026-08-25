@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Método de Weaver | Calculadora y Normograma</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="container header-content">
+      <div class="brand">
+        <h1>Método de Weaver</h1>
+        <p class="subtitle">Ajuste parental del perímetro cefálico y normograma</p>
+      </div>
+      <div class="header-right">
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+          <button type="button" class="tab-btn active" data-tab="tab-calculator">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="16" y2="15"/></svg>
+            Calculadora y Normograma
+          </button>
+          <button type="button" class="tab-btn" data-tab="tab-explanation">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            Explicación y Bibliografía
+          </button>
+        </nav>
+
+        <button id="btn-theme-toggle" class="btn btn-ghost" title="Cambiar tema" aria-label="Cambiar tema">
+          <span class="icon-theme">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TAB 1: Calculadora y Normograma -->
+  <main id="tab-calculator" class="tab-content active container app-layout">
+    
+    <!-- Left Column: Form & Results Table -->
+    <section class="panel form-panel">
+      <form id="weaver-form" class="medical-form" onsubmit="event.preventDefault();">
+        
+        <div class="form-group">
+          <label>Sexo del niño/a</label>
+          <div class="segmented-control">
+            <input type="radio" id="sex-male" name="child-sex" value="1" checked />
+            <label for="sex-male">Varón</label>
+            <input type="radio" id="sex-female" name="child-sex" value="2" />
+            <label for="sex-female">Mujer</label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="child-age-months">Edad (meses) del niño/a</label>
+          <div class="input-with-suffix">
+            <input type="number" id="child-age-months" class="form-control" min="0" max="216" step="0.1" value="18" required />
+            <span class="suffix">meses</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="child-hc">Perímetro cefálico (cm) del niño/a</label>
+          <div class="input-with-suffix">
+            <input type="number" id="child-hc" class="form-control" min="25" max="70" step="0.1" value="51.5" required />
+            <span class="suffix">cm</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="father-hc">Perímetro cefálico (cm) del padre</label>
+          <div class="input-with-suffix">
+            <input type="number" id="father-hc" class="form-control" min="40" max="75" step="0.1" value="59.0" required />
+            <span class="suffix">cm</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="mother-hc">Perímetro cefálico (cm) de la madre</label>
+          <div class="input-with-suffix">
+            <input type="number" id="mother-hc" class="form-control" min="40" max="75" step="0.1" value="57.5" required />
+            <span class="suffix">cm</span>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" id="btn-calc" class="btn btn-primary btn-block">Calcular</button>
+          <button type="button" id="btn-reset" class="btn btn-secondary">Limpiar</button>
+        </div>
+
+        <!-- Calculated Values Table -->
+        <div class="results-table-wrapper">
+          <table class="results-table">
+            <tr>
+              <td>Desviación estándar del niño (Z):</td>
+              <td id="score-z-child" class="val-cell">+2.35 SD</td>
+            </tr>
+            <tr>
+              <td>Desviación estándar del padre:</td>
+              <td id="score-z-father" class="val-cell">+2.28 SD</td>
+            </tr>
+            <tr>
+              <td>Desviación estándar de la madre:</td>
+              <td id="score-z-mother" class="val-cell">+1.83 SD</td>
+            </tr>
+            <tr>
+              <td>Promedio parental de desviaciones estándar:</td>
+              <td id="score-z-parental" class="val-cell">+2.05 SD</td>
+            </tr>
+            <tr class="highlight-row">
+              <td><strong>Puntuación según Normograma de Weaver (Z ajustada):</strong></td>
+              <td id="score-z-adj" class="val-cell"><strong>+1.56 SD</strong></td>
+            </tr>
+          </table>
+        </div>
+
+      </form>
+    </section>
+
+    <!-- Right Column: Weaver Nomogram -->
+    <section class="panel chart-panel">
+      <div class="panel-header">
+        <h2>Normograma de Weaver</h2>
+      </div>
+
+      <div class="nomogram-container">
+        <div class="canvas-wrapper">
+          <canvas id="nomogram-canvas" width="700" height="520"></canvas>
+          <div id="nomogram-tooltip" class="nomogram-tooltip is-hidden"></div>
+        </div>
+
+        <div class="nomogram-legend">
+          <div class="legend-item"><span class="legend-dot dot-patient"></span> Paciente (Z parental, Z niño)</div>
+          <div class="legend-item"><span class="legend-line line-regression"></span> Regresión (y = 0.48x)</div>
+          <div class="legend-item"><span class="legend-band band-normal"></span> Rango Normal Familiar (±2 SD)</div>
+          <div class="legend-item"><span class="legend-line line-limits"></span> Límites Poblacionales (±2 SD)</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- TAB 2: Explicación y Bibliografía -->
+  <main id="tab-explanation" class="tab-content container explanation-container is-hidden">
+    <div class="panel">
+      
+      <div class="panel-header">
+        <h2>Fundamento Clínico y Fórmulas del Método de Weaver</h2>
+      </div>
+
+      <div class="explanation-grid">
+        <div class="info-card">
+          <h3>1. Justificación Clínica</h3>
+          <p>
+            Alrededor del <strong>50% de la variabilidad normal del perímetro cefálico es de origen genético</strong> (heredada de los progenitores).
+          </p>
+          <p>
+            Las tablas poblacionales estándar (OMS, Nellhaus) clasifican de forma aislada a niños por encima del percentil 97.7 (> +2 SD) como macrocefalia o por debajo del percentil 3 (< -2 SD) como microcefalia. El método de Weaver permite ajustar el perímetro cefálico del niño en función de la media de las desviaciones estándar de ambos padres para diferenciar una <strong>variación familiar benigna</strong> de una alteración patológica.
+          </p>
+        </div>
+
+        <div class="info-card">
+          <h3>2. Fórmulas Matemáticas</h3>
+          <div class="formula-box">
+            <p><strong>Puntuación Z individual:</strong></p>
+            <code>Z = (Perímetro Cefálico - Media) / Desviación Estándar</code>
+            <p><strong>Promedio Parental (Mid-parental score):</strong></p>
+            <code>Z_parental = (Z_padre + Z_madre) / 2</code>
+            <p><strong>Puntuación Z Ajustada de Weaver:</strong></p>
+            <code>Z_ajustada = (Z_niño - r · Z_parental) / √(1 - r²)</code>
+            <span class="formula-note">Donde r = 0.48 y la desviación típica residual es √(1 - 0.48²) ≈ 0.8773.</span>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <h3>3. Interpretación del Normograma</h3>
+          <ul class="clean-list">
+            <li><strong>Macrocefalia Familiar Benigna:</strong> Niño &gt; +2 SD, pero Z ajustada dentro de ±2 SD (en el normograma cae dentro de la banda verde).</li>
+            <li><strong>Macrocefalia No Familiar (Posible patológica):</strong> Niño &gt; +2 SD y Z ajustada &gt; +2 SD (por encima de la banda familiar).</li>
+            <li><strong>Microcefalia Familiar Benigna:</strong> Niño &lt; -2 SD, pero Z ajustada dentro de ±2 SD.</li>
+            <li><strong>Microcefalia No Familiar (Requiere estudio):</strong> Niño &lt; -2 SD y Z ajustada &lt; -2 SD.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Reference Tables -->
+      <div class="table-section">
+        <h3>Tabla de Medias y Desviaciones Estándar de Referencia (Nellhaus)</h3>
+        <p class="table-subtitle">Adultos de referencia (18 años): Padre (Media: 55.95 cm, DE: 1.34 cm) | Madre (Media: 54.94 cm, DE: 1.40 cm)</p>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th rowspan="2">Edad</th>
+                <th colspan="2">Varones (♂)</th>
+                <th colspan="2">Mujeres (♀)</th>
+              </tr>
+              <tr>
+                <th>Media (cm)</th>
+                <th>DE (cm)</th>
+                <th>Media (cm)</th>
+                <th>DE (cm)</th>
+              </tr>
+            </thead>
+            <tbody id="ref-table-body">
+              <!-- Injected via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Bibliography -->
+      <div class="bibliography-section">
+        <h3>Bibliografía</h3>
+        <ol class="biblio-list">
+          <li>
+            <strong>Weaver DD, Christian JC.</strong> <em>Familial variation of head size and adjustment for parental head circumference.</em> The Journal of Pediatrics. 1980 Jun; 96(6): 990-994. doi: 10.1016/s0022-3476(80)80623-8.
+          </li>
+          <li>
+            <strong>Nellhaus G.</strong> <em>Head circumference from birth to eighteen years. Practical composite international and interracial graphs.</em> Pediatrics. 1968 Jan; 41(1): 106-114.
+          </li>
+          <li>
+            <strong>Neuropediatoolkit.org.</strong> <em>Método de Weaver: Ajuste parental del perímetro cefálico.</em> Disponible en: <a href="https://neuropediatoolkit.org/metodo-de-weaver/" target="_blank" rel="noopener">neuropediatoolkit.org/metodo-de-weaver/</a>
+          </li>
+        </ol>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

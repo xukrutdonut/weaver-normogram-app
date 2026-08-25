@@ -1,0 +1,23 @@
+services:
+  weaver-normogram:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: weaver-normogram:latest
+    container_name: weaver-normogram-app
+    restart: unless-stopped
+    ports:
+      - "8120:80"
+    environment:
+      - TZ=Europe/Madrid
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:80/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - weaver-net
+
+networks:
+  weaver-net:
+    driver: bridge
